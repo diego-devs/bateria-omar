@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥁 Batería: De Cero a Hero — Omar Herrera</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#1a1a2e;--bg2:#16213e;--bg3:#0f3460;--accent:#ff6b35;--accent2:#ff8c42;--text:#e0e0e0;--text2:#a0a0b0;--green:#4ecca3;--red:#e74c3c;--yellow:#f1c40f;--card:#1e2a4a;--border:#2a3a5a}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:140px}
+header{background:linear-gradient(135deg,var(--bg2),var(--bg3));padding:24px 16px;text-align:center;border-bottom:3px solid var(--accent)}
+header h1{font-size:1.8em;margin-bottom:4px}
+header h1 span{color:var(--accent)}
+header p{color:var(--accent2);font-size:1.1em;font-weight:600}
+.tabs{display:flex;justify-content:center;gap:8px;padding:16px;background:var(--bg2);position:sticky;top:0;z-index:10}
+.tab{padding:10px 20px;border:2px solid var(--border);background:transparent;color:var(--text);border-radius:25px;cursor:pointer;font-size:.95em;font-weight:600;transition:.2s}
+.tab:hover{border-color:var(--accent);color:var(--accent)}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.progress-bar{height:4px;background:var(--border);margin:0 16px}
+.progress-fill{height:100%;background:var(--green);transition:width .3s;border-radius:2px}
+.level-section{display:none;padding:16px;max-width:800px;margin:0 auto}
+.level-section.active{display:block}
+.level-header{text-align:center;margin:16px 0;color:var(--accent2)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;transition:.2s}
+.card:hover{border-color:var(--accent)}
+.card-header{display:flex;align-items:center;padding:14px 16px;cursor:pointer;gap:12px}
+.card-num{background:var(--accent);color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em;flex-shrink:0}
+.card-title{flex:1;font-weight:600;font-size:1em}
+.card-check{width:24px;height:24px;border:2px solid var(--border);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;flex-shrink:0}
+.card-check.done{background:var(--green);border-color:var(--green);color:#fff}
+.card-arrow{color:var(--text2);transition:transform .2s;flex-shrink:0}
+.card.open .card-arrow{transform:rotate(180deg)}
+.card-body{display:none;padding:0 16px 16px;border-top:1px solid var(--border)}
+.card.open .card-body{display:block}
+.exercise-desc{color:var(--text2);margin:12px 0;line-height:1.5;font-size:.9em}
+.tip{background:rgba(255,107,53,.1);border-left:3px solid var(--accent);padding:10px 12px;border-radius:0 8px 8px 0;margin:10px 0;font-size:.85em;color:var(--accent2)}
+.tip::before{content:'💡 Tip: '}
+.drum-grid{display:grid;gap:2px;margin:12px 0;background:var(--border);border-radius:8px;overflow:hidden;padding:2px}
+.grid-row{display:flex;align-items:center}
+.grid-label{width:60px;padding:6px 8px;font-size:.75em;font-weight:600;color:var(--text2);background:var(--bg2);text-align:right;flex-shrink:0}
+.grid-cells{display:flex;flex:1}
+.grid-cell{flex:1;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--bg);margin:1px;border-radius:4px;position:relative;min-height:28px}
+.grid-cell.hit{background:var(--accent);border-radius:50%;margin:2px}
+.grid-cell.hit.ghost{background:rgba(255,107,53,.35);border:1px dashed var(--accent)}
+.grid-cell.hit.accent-hit{background:var(--yellow)}
+.grid-cell.hit.open-hh{background:var(--green)}
+.grid-cell.hit.tom1{background:#e74c3c}
+.grid-cell.hit.tom2{background:#9b59b6}
+.beat-numbers{display:flex;padding-left:60px}
+.beat-numbers span{flex:1;text-align:center;font-size:.65em;color:var(--text2);padding:2px 0}
+.practice-btn{background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9em;margin-top:8px;transition:.2s;width:100%}
+.practice-btn:hover{background:var(--accent2)}
+.sticking{text-align:center;margin:8px 0;font-size:.85em;letter-spacing:4px;color:var(--accent2);font-weight:700;font-family:monospace}
+/* Metronome Bar */
+.metro{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:2px solid var(--accent);padding:12px 16px;z-index:100}
+.metro-row{display:flex;align-items:center;gap:12px;max-width:600px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.metro-bpm{font-size:1.8em;font-weight:700;color:var(--accent);min-width:80px;text-align:center}
+.metro-btn{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);background:transparent;color:var(--text);font-size:1.2em;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+.metro-btn:hover{border-color:var(--accent);color:var(--accent)}
+.metro-play{width:48px;height:48px;background:var(--accent);border:none;color:#fff;font-size:1.3em}
+.metro-play:hover{background:var(--accent2)}
+.metro-play.playing{background:var(--red)}
+.metro-slider{flex:1;min-width:100px;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--border);outline:none}
+.metro-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer}
+.beats-display{display:flex;gap:6px}
+.beat-dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);transition:.1s}
+.beat-dot.active{background:var(--accent);border-color:var(--accent);transform:scale(1.2)}
+.beat-dot.accent-beat{border-color:var(--yellow)}
+.beat-dot.accent-beat.active{background:var(--yellow);border-color:var(--yellow)}
+.tap-btn{padding:6px 14px;border:2px solid var(--border);background:transparent;color:var(--text2);border-radius:6px;cursor:pointer;font-size:.75em;font-weight:600}
+.tap-btn:hover{border-color:var(--accent);color:var(--accent)}
+.ts-select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:.8em}
+@media(max-width:500px){
+  header h1{font-size:1.3em}
+  .tab{padding:8px 14px;font-size:.8em}
+  .metro-bpm{font-size:1.4em;min-width:60px}
+  .grid-label{width:44px;font-size:.65em;padding:4px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🥁 Batería: <span>De Cero a Hero</span></h1>
+  <p>Para Omar Herrera</p>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div id="content"></div>
+
+<div class="metro">
+  <div class="metro-row">
+    <button class="metro-btn" onclick="M.changeBpm(-1)">−</button>
+    <div class="metro-bpm" id="bpmDisplay">100</div>
+    <button class="metro-btn" onclick="M.changeBpm(1)">+</button>
+    <button class="metro-btn metro-play" id="playBtn" onclick="M.toggle()">▶</button>
+    <input type="range" class="metro-slider" id="bpmSlider" min="40" max="200" value="100" oninput="M.setBpm(+this.value)">
+    <div class="beats-display" id="beatsDisplay"></div>
+    <select class="ts-select" id="tsSelect" onchange="M.setTs(+this.value)">
+      <option value="4">4/4</option><option value="3">3/4</option><option value="5">5/4</option><option value="7">7/8</option>
+    </select>
+    <button class="tap-btn" onclick="M.tap()">TAP</button>
+  </div>
+</div>
+
+<script>
+// === DATA ===
+const LEVELS = [
+  { name:'Principiante', icon:'🟢', exercises:[
+    {title:'Golpe básico en snare (negras)',bpm:70,ts:4,desc:'Toca el snare en cada tiempo (1-2-3-4). Enfócate en golpes parejos y consistentes.',tip:'Mantén las baquetas a la misma altura para un sonido uniforme. Usa muñeca, no brazo.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{SN:[0,2,4,6]}}},
+    {title:'Hi-hat en corcheas',bpm:80,ts:4,desc:'Toca el hi-hat en cada corchea (8 golpes por compás en 4/4). Mano derecha constante.',tip:'El hi-hat es tu reloj. Manténlo parejo y relajado.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{HH:[0,1,2,3,4,5,6,7]}}},
+    {title:'Kick en tiempos 1 y 3',bpm:75,ts:4,desc:'Pie derecho en el bombo solo en tiempos 1 y 3. Siente el pulso con el cuerpo.',tip:'Apoya el talón y usa el tobillo para el golpe. No levantes toda la pierna.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{KK:[0,4]}}},
+    {title:'Rock beat básico',bpm:85,ts:4,desc:'El patrón más importante: kick en 1 y 3, snare en 2 y 4, hi-hat en corcheas. ¡Este es el groove que usarás en el 80% de las canciones!',tip:'Empieza LENTO. Primero manos solas, luego agrega el kick.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{HH:[0,1,2,3,4,5,6,7],SN:[2,6],KK:[0,4]}}},
+    {title:'Variación con hi-hat abierto',bpm:85,ts:4,desc:'Rock beat pero abriendo el hi-hat en el "y" del 4 (última corchea). Da un efecto de respiración al groove.',tip:'Abre el hi-hat levantando ligeramente el pie izquierdo y ciérralo en el tiempo 1.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{HH:[0,1,2,3,4,5,6,7],SN:[2,6],KK:[0,4]},special:{HH:{7:'open-hh'}}}},
+    {title:'Fill básico de snare',bpm:80,ts:4,desc:'4 golpes de snare llenando el último tiempo del compás. 3 compases de groove + 1 compás de fill.',tip:'El fill debe mantener el mismo tempo que el groove. No aceleres.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{SN:[0,1,2,3,4,5,6,7]},label:'Fill (último compás)'}},
+    {title:'Combinación kick-snare simple',bpm:75,ts:4,desc:'Kick y snare alternando sin hi-hat. Kick en 1, snare en 2, kick en 3, snare en 4.',tip:'Siente la conversación entre tus pies y manos.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{SN:[2,6],KK:[0,4]}}},
+    {title:'Primer groove completo',bpm:90,ts:4,desc:'Rock beat con kick adicional en el "y" del 2. Tu primer groove con personalidad.',tip:'Una vez lo tengas sólido, pon tu canción favorita e intenta tocar encima.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{HH:[0,1,2,3,4,5,6,7],SN:[2,6],KK:[0,3,4]}}}
+  ]},
+  { name:'Intermedio', icon:'🟡', exercises:[
+    {title:'Ritmo funk básico (kick sincopado)',bpm:95,ts:4,desc:'Kick en tiempos no esperados: 1, "y" del 2, 4. Snare en 2 y 4. Hi-hat constante.',tip:'El funk vive en los huecos. Exagera las síncopas del kick.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{HH:[0,1,2,3,4,5,6,7],SN:[2,6],KK:[0,3,7]}}},
+    {title:'Ghost notes en snare',bpm:85,ts:4,desc:'Golpes suaves (ghost) en snare entre los golpes principales. Agrega textura y groove.',tip:'Las ghost notes deben ser MUY suaves, casi inaudibles. Es la diferencia entre un beat aburrido y uno que groove.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{HH:[0,1,2,3,4,5,6,7],SN:[1,2,5,6],KK:[0,4]},special:{SN:{1:'ghost',5:'ghost'}}}},
+    {title:'Paradiddles (RLRR LRLL)',bpm:80,ts:4,desc:'Rudimento fundamental: Derecha-Izquierda-Derecha-Derecha, Izquierda-Derecha-Izquierda-Izquierda.',tip:'Acentúa el primer golpe de cada grupo. Empieza lento y sube gradualmente.',
+     grid:{rows:['R','L'],beats:8,hits:{R:[0,2,3,5],L:[1,4,6,7]},special:{R:{0:'accent-hit',5:'ghost'},L:{4:'accent-hit',1:'ghost'}}},sticking:'R L R R  L R L L'},
+    {title:'Shuffle / Swing feel',bpm:100,ts:4,desc:'Hi-hat en tresillos con el golpe del medio omitido. Da ese feel de "swing" o "blues shuffle".',tip:'Piensa en decir "DA-ga DA-ga" en vez de "da-da da-da". El espacio es lo que crea el swing.',
+     grid:{rows:['HH','SN','KK'],beats:6,hits:{HH:[0,2,3,5],SN:[3],KK:[0]},label:'Patrón shuffle (tresillo)'}},
+    {title:'Fills de 1 compás con toms',bpm:90,ts:4,desc:'Fill descendente: snare → tom alto → tom medio → floor tom, usando semicorcheas.',tip:'Mantén el volumen parejo entre todos los toms.',
+     grid:{rows:['SN','T1','T2','FT'],beats:8,hits:{SN:[0,1],T1:[2,3],T2:[4,5],FT:[6,7]}}},
+    {title:'Doble pedal intro',bpm:70,ts:4,desc:'Alternando pie derecho e izquierdo en el bombo. Empieza con negras, luego corcheas.',tip:'Empieza MUY lento. La técnica de talón-punta ayuda enormemente.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{HH:[0,2,4,6],SN:[2,6],KK:[0,1,2,3,4,5,6,7]}}},
+    {title:'Ritmo de bossa nova',bpm:110,ts:4,desc:'Patrón brasileño clásico. Cross-stick en snare, kick sincopado, hi-hat constante.',tip:'La bossa nova es sutil y relajada. No golpees fuerte.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{HH:[0,1,2,3,4,5,6,7],SN:[2,5],KK:[0,3,4,6]}}},
+    {title:'Groove de blues',bpm:80,ts:4,desc:'Shuffle con snare en 2 y 4, kick suave, y hi-hat con swing.',tip:'El blues es feeling. Relájate y deja que el groove respire.',
+     grid:{rows:['HH','SN','KK'],beats:6,hits:{HH:[0,2,3,5],SN:[3],KK:[0,5]},label:'Blues shuffle feel'}}
+  ]},
+  { name:'Avanzado', icon:'🔴', exercises:[
+    {title:'Poliritmias: 3 contra 2',bpm:90,ts:4,desc:'Mano derecha toca 2 (negras), mano izquierda toca 3 (tresillos) simultáneamente. El cerebro explota al inicio.',tip:'Practica cada mano por separado primero. Luego usa la frase "NICE CUP of TEA" para sentir el 3 contra 2.',
+     grid:{rows:['R(2)','L(3)'],beats:6,hits:{'R(2)':[0,3],'L(3)':[0,2,4]}}},
+    {title:'Blast beats',bpm:180,ts:4,desc:'Técnica de extreme metal: snare y kick alternando a máxima velocidad con hi-hat constante.',tip:'Empieza a 120 BPM. La resistencia se construye con semanas. Cuida tus muñecas.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{HH:[0,1,2,3,4,5,6,7],SN:[0,1,2,3,4,5,6,7],KK:[0,1,2,3,4,5,6,7]}}},
+    {title:'Linear drumming',bpm:95,ts:4,desc:'Nunca dos extremidades tocan al mismo tiempo. Cada golpe es independiente y secuencial.',tip:'Piensa en el kit como un instrumento melódico, no rítmico.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{HH:[0,3,5],SN:[1,4,7],KK:[2,6]}}},
+    {title:'Métricas impares: 7/8',bpm:100,ts:7,desc:'Agrupado como 2+2+3 o 3+2+2. Escucha "Money" de Pink Floyd para referencia.',tip:'Cuenta: 1-2, 1-2, 1-2-3. Acentúa el inicio de cada grupo.',
+     grid:{rows:['HH','SN','KK'],beats:7,hits:{HH:[0,1,2,3,4,5,6],SN:[2,4],KK:[0,3,5]}}},
+    {title:'Independencia avanzada',bpm:85,ts:4,desc:'Ostinato de jazz en hi-hat y ride mientras snare y kick tocan frases independientes.',tip:'Automatiza el ostinato hasta que no pienses en él, luego agrega las otras extremidades.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{HH:[0,1,2,3,4,5,6,7],SN:[2,3,6],KK:[0,5,7]}}},
+    {title:'Groove de gospel chops',bpm:105,ts:4,desc:'Combinación rápida de ghost notes, acentos y fills integrados al groove. Estilo chops moderno.',tip:'Estudia a bateristas como Chris Coleman y Tony Royster Jr.',
+     grid:{rows:['HH','SN','KK'],beats:8,hits:{HH:[0,2,4,6],SN:[1,2,3,5,6,7],KK:[0,4]},special:{SN:{1:'ghost',3:'ghost',5:'ghost',7:'ghost'}}}},
+    {title:'Solo de batería estructurado',bpm:110,ts:4,desc:'Estructura: 4 compases de groove → 4 de build-up → 4 de clímax → 4 de resolución. Usa todo lo aprendido.',tip:'Un buen solo cuenta una historia. Tiene inicio, desarrollo y final. No toques todo al máximo todo el tiempo.',
+     grid:{rows:['HH','SN','T1','T2','KK'],beats:8,hits:{HH:[0,4],SN:[1,2,5,6],T1:[3],T2:[7],KK:[0,3,4,7]}}}
+  ]}
+];
+
+// === RENDER ===
+const $=s=>document.querySelector(s);
+let progress=JSON.parse(localStorage.getItem('bateriaOmar')||'{}');
+let currentLevel=0;
+
+function saveProgress(){localStorage.setItem('bateriaOmar',JSON.stringify(progress))}
+
+function renderTabs(){
+  const t=$('#tabs');
+  t.innerHTML=LEVELS.map((l,i)=>`<button class="tab${i===currentLevel?' active':''}" onclick="switchLevel(${i})">${l.icon} ${l.name}</button>`).join('');
+}
+
+function switchLevel(i){
+  currentLevel=i;
+  renderTabs();
+  renderLevel();
+}
+
+function renderLevel(){
+  const lv=LEVELS[currentLevel];
+  const c=$('#content');
+  c.innerHTML=`<div class="level-section active" id="level${currentLevel}">
+    <h2 class="level-header">${lv.icon} Nivel ${lv.name}</h2>
+    ${lv.exercises.map((ex,i)=>renderCard(ex,i)).join('')}
+  </div>`;
+  updateProgress();
+}
+
+function renderCard(ex,i){
+  const key=`${currentLevel}-${i}`;
+  const done=progress[key];
+  return `<div class="card" id="card-${currentLevel}-${i}">
+    <div class="card-header" onclick="toggleCard(${currentLevel},${i})">
+      <div class="card-num">${i+1}</div>
+      <div class="card-title">${ex.title}</div>
+      <div class="card-check ${done?'done':''}" onclick="event.stopPropagation();toggleDone(${currentLevel},${i})">${done?'✓':''}</div>
+      <div class="card-arrow">▼</div>
+    </div>
+    <div class="card-body">
+      <p class="exercise-desc">${ex.desc}</p>
+      <div class="tip">${ex.tip}</div>
+      ${ex.sticking?`<div class="sticking">${ex.sticking}</div>`:''}
+      ${renderGrid(ex.grid)}
+      <button class="practice-btn" onclick="M.startAt(${ex.bpm},${ex.ts||4})">🥁 Practicar a ${ex.bpm} BPM${ex.ts&&ex.ts!==4?' ('+ex.ts+'/8)':''}</button>
+    </div>
+  </div>`;
+}
+
+function renderGrid(g){
+  const nums=Array.from({length:g.beats},(_,i)=>i+1);
+  let html=`<div class="drum-grid" style="grid-template-rows:repeat(${g.rows.length+1},auto)">`;
+  html+=`<div class="beat-numbers">${nums.map(n=>`<span>${n}</span>`).join('')}</div>`;
+  g.rows.forEach(r=>{
+    const rowHits=g.hits[r]||[];
+    const specials=(g.special&&g.special[r])||{};
+    html+=`<div class="grid-row"><div class="grid-label">${r}</div><div class="grid-cells">`;
+    for(let b=0;b<g.beats;b++){
+      const isHit=rowHits.includes(b);
+      const sp=specials[b]||'';
+      html+=`<div class="grid-cell${isHit?' hit':''}${sp?' '+sp:''}"></div>`;
+    }
+    html+=`</div></div>`;
+  });
+  html+=`</div>`;
+  if(g.label)html+=`<div style="text-align:center;font-size:.75em;color:var(--text2);margin-top:-8px">${g.label}</div>`;
+  return html;
+}
+
+function toggleCard(lv,i){
+  const card=document.getElementById(`card-${lv}-${i}`);
+  card.classList.toggle('open');
+}
+
+function toggleDone(lv,i){
+  const key=`${lv}-${i}`;
+  progress[key]=!progress[key];
+  saveProgress();
+  renderLevel();
+}
+
+function updateProgress(){
+  const total=LEVELS.reduce((s,l)=>s+l.exercises.length,0);
+  const done=Object.values(progress).filter(Boolean).length;
+  $('#progressFill').style.width=`${(done/total)*100}%`;
+}
+
+// === METRONOME ===
+const M={
+  ctx:null, bpm:100, playing:false, ts:4, beat:0, timer:null, tapTimes:[],
+  init(){
+    this.ctx=new(window.AudioContext||window.webkitAudioContext)();
+    this.renderBeats();
+    this.updateDisplay();
+  },
+  renderBeats(){
+    const d=$('#beatsDisplay');
+    d.innerHTML=Array.from({length:this.ts},(_,i)=>`<div class="beat-dot${i===0?' accent-beat':''}" id="bd${i}"></div>`).join('');
+  },
+  updateDisplay(){
+    $('#bpmDisplay').textContent=this.bpm;
+    $('#bpmSlider').value=this.bpm;
+  },
+  setBpm(v){this.bpm=Math.max(40,Math.min(200,v));this.updateDisplay();if(this.playing){this.stop();this.play()}},
+  changeBpm(d){this.setBpm(this.bpm+d)},
+  setTs(v){this.ts=v;this.renderBeats();$('#tsSelect').value=v;if(this.playing){this.beat=0;this.stop();this.play()}},
+  click(accent){
+    if(!this.ctx)this.init();
+    const o=this.ctx.createOscillator();
+    const g=this.ctx.createGain();
+    o.connect(g);g.connect(this.ctx.destination);
+    o.frequency.value=accent?1200:800;
+    o.type='sine';
+    g.gain.setValueAtTime(accent?.6:.3,this.ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,this.ctx.currentTime+.05);
+    o.start(this.ctx.currentTime);
+    o.stop(this.ctx.currentTime+.05);
+  },
+  tick(){
+    const accent=this.beat===0;
+    this.click(accent);
+    // visual
+    for(let i=0;i<this.ts;i++){
+      const el=document.getElementById('bd'+i);
+      if(el)el.classList.toggle('active',i===this.beat);
+    }
+    this.beat=(this.beat+1)%this.ts;
+  },
+  play(){
+    if(!this.ctx)this.init();
+    if(this.ctx.state==='suspended')this.ctx.resume();
+    this.playing=true;
+    this.beat=0;
+    $('#playBtn').textContent='⏹';
+    $('#playBtn').classList.add('playing');
+    this.tick();
+    this.timer=setInterval(()=>this.tick(),60000/this.bpm);
+  },
+  stop(){
+    this.playing=false;
+    clearInterval(this.timer);
+    $('#playBtn').textContent='▶';
+    $('#playBtn').classList.remove('playing');
+    for(let i=0;i<this.ts;i++){const el=document.getElementById('bd'+i);if(el)el.classList.remove('active')}
+  },
+  toggle(){this.playing?this.stop():this.play()},
+  startAt(bpm,ts){this.setBpm(bpm);this.setTs(ts||4);if(!this.playing)this.play()},
+  tap(){
+    const now=Date.now();
+    this.tapTimes.push(now);
+    if(this.tapTimes.length>5)this.tapTimes.shift();
+    if(this.tapTimes.length>=2){
+      const diffs=[];
+      for(let i=1;i<this.tapTimes.length;i++)diffs.push(this.tapTimes[i]-this.tapTimes[i-1]);
+      const avg=diffs.reduce((a,b)=>a+b)/diffs.length;
+      this.setBpm(Math.round(60000/avg));
+    }
+  }
+};
+
+// Init
+renderTabs();
+renderLevel();
+</script>
+</body>
+</html>
