@@ -271,11 +271,11 @@ const M={
     const g=this.ctx.createGain();
     o.connect(g);g.connect(this.ctx.destination);
     o.frequency.value=accent?1200:800;
-    o.type='sine';
-    g.gain.setValueAtTime(accent?.6:.3,this.ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,this.ctx.currentTime+.05);
+    o.type='square';
+    g.gain.setValueAtTime(accent?1:.5,this.ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,this.ctx.currentTime+.1);
     o.start(this.ctx.currentTime);
-    o.stop(this.ctx.currentTime+.05);
+    o.stop(this.ctx.currentTime+.1);
   },
   tick(){
     const accent=this.beat===0;
@@ -289,13 +289,15 @@ const M={
   },
   play(){
     if(!this.ctx)this.init();
-    if(this.ctx.state==='suspended')this.ctx.resume();
-    this.playing=true;
-    this.beat=0;
-    $('#playBtn').textContent='⏹';
-    $('#playBtn').classList.add('playing');
-    this.tick();
-    this.timer=setInterval(()=>this.tick(),60000/this.bpm);
+    // Force resume on mobile (user gesture required)
+    this.ctx.resume().then(()=>{
+      this.playing=true;
+      this.beat=0;
+      $('#playBtn').textContent='⏹';
+      $('#playBtn').classList.add('playing');
+      this.tick();
+      this.timer=setInterval(()=>this.tick(),60000/this.bpm);
+    });
   },
   stop(){
     this.playing=false;
