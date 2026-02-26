@@ -262,9 +262,9 @@ const M={
     $('#bpmDisplay').textContent=this.bpm;
     $('#bpmSlider').value=this.bpm;
   },
-  setBpm(v){this.bpm=Math.max(40,Math.min(200,v));this.updateDisplay();if(this.playing){this.stop();this.play()}},
+  setBpm(v){this.bpm=Math.max(40,Math.min(200,v));this.updateDisplay();if(this.playing){this._clearTimer();this.timer=setInterval(()=>this.tick(),60000/this.bpm);}},
   changeBpm(d){this.setBpm(this.bpm+d)},
-  setTs(v){this.ts=v;this.renderBeats();$('#tsSelect').value=v;if(this.playing){this.beat=0;this.stop();this.play()}},
+  setTs(v){this.ts=v;this.renderBeats();$('#tsSelect').value=v;if(this.playing){this.beat=0;this._clearTimer();this.timer=setInterval(()=>this.tick(),60000/this.bpm);}},
   click(accent){
     if(!this.ctx)this.init();
     const o=this.ctx.createOscillator();
@@ -289,6 +289,8 @@ const M={
   },
   play(){
     if(!this.ctx)this.init();
+    // Always stop first to prevent multiple intervals
+    this._clearTimer();
     // Force resume on mobile (user gesture required)
     this.ctx.resume().then(()=>{
       this.playing=true;
@@ -299,15 +301,18 @@ const M={
       this.timer=setInterval(()=>this.tick(),60000/this.bpm);
     });
   },
+  _clearTimer(){
+    if(this.timer){clearInterval(this.timer);this.timer=null;}
+  },
   stop(){
     this.playing=false;
-    clearInterval(this.timer);
+    this._clearTimer();
     $('#playBtn').textContent='▶';
     $('#playBtn').classList.remove('playing');
     for(let i=0;i<this.ts;i++){const el=document.getElementById('bd'+i);if(el)el.classList.remove('active')}
   },
   toggle(){this.playing?this.stop():this.play()},
-  startAt(bpm,ts){this.setBpm(bpm);this.setTs(ts||4);if(!this.playing)this.play()},
+  startAt(bpm,ts){this.stop();this.setBpm(bpm);this.setTs(ts||4);this.play();},
   tap(){
     const now=Date.now();
     this.tapTimes.push(now);
